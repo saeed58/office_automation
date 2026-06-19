@@ -298,3 +298,69 @@ Follow-ups / پیگیری‌ها
 نامه‌هایی که deadline یا وضعیت پیگیری دارند.
 Cartable counters / شمارنده‌ها
 تعداد نامه‌های وارده، خوانده‌نشده، پیش‌نویس، پیگیری و…
+
+
+[x] کاربر لاگین‌شده دارای سمت فعال باشد.
+[x] request.current_position مقدار بگیرد.
+[x] Inbox بر اساس to_position فیلتر کند.
+[x] فقط ارجاع‌های PENDING نمایش داده شوند.
+[x] داده‌ها در template نمایش داده شوند.
+[x] سیستم وابسته به User-Based cartable نباشد.
+[x] مشکل duplicate referral شناسایی شده باشد.
+[ ] جلوگیری از duplicate referral هنوز انجام نشده و برای فاز بعد ثبت شده باشد.
+
+# Phase 10
+
+در این فاز می‌خواهیم برای بخش‌های اصلی سیستم، templateهای حرفه‌ای بسازیم:
+
+Layout اصلی پنل
+داشبورد
+کارتابل دریافتی
+کارتابل ارسالی
+پیش‌نویس‌ها
+بایگانی
+صفحه جزئیات نامه
+فرم ایجاد نامه
+صفحه ارجاع نامه
+تاریخچه عملیات نامه
+مدیریت سمت فعال کاربر
+فعلاً لازم نیست همه منطق نهایی‌شان کامل باشد؛ اما templateها باید طوری باشند که بتوانیم:
+
+داده واقعی نمایش دهیم
+مسیرها را تست کنیم
+performance اولیه ببینیم
+تعداد رکورد زیاد را تحمل کنیم
+UX کارتابل را ارزیابی کنیم
+بعداً HTMX را راحت اضافه کنیم
+
+
+templates/
+├── base.html
+├── partials/
+│   ├── _sidebar.html
+│   ├── _topbar.html
+│   ├── _messages.html
+│   ├── _pagination.html
+│   ├── _empty_state.html
+│   ├── _status_badge.html
+│   └── _confirm_modal.html
+├── dashboard/
+│   └── index.html
+├── cartable/
+│   ├── inbox.html
+│   ├── sent.html
+│   ├── drafts.html
+│   ├── archive.html
+│   └── pending.html
+├── letters/
+│   ├── detail.html
+│   ├── create.html
+│   ├── edit.html
+│   ├── refer.html
+│   └── print.html
+├── organizations/
+│   └── switch_position.html
+└── errors/
+    ├── 403.html
+    ├── 404.html
+    └── 500.html

@@ -1,55 +1,155 @@
-<h2>کارتابل دریافتی</h2>
+{% extends "base.html" %}
 
-<p>
-    سمت فعال:
-    {{ current_position }}
-</p>
+{% block title %}کارتابل دریافتی{% endblock %}
 
-<p>
-    تعداد ارجاعات:
-    {{ referrals|length }}
-</p>
+{% block content %}
 
-<table border="1" cellpadding="8">
-    <thead>
-        <tr>
-            <th>موضوع</th>
-            <th>فرستنده</th>
-            <th>گیرنده</th>
-            <th>وضعیت</th>
-            <th>تاریخ</th>
-        </tr>
-    </thead>
+<div class="space-y-6">
 
-    <tbody>
-        {% for ref in referrals %}
-            <tr>
-                <td>
-                    {{ ref.letter.subject }}
-                </td>
+    <div class="flex items-center justify-between">
 
-                <td>
-                    {{ ref.from_position }}
-                </td>
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">کارتابل دریافتی</h1>
+            <p class="text-sm text-slate-500 mt-1">
+                ارجاع‌های در انتظار اقدام برای سمت فعال شما
+            </p>
+        </div>
 
-                <td>
-                    {{ ref.to_position }}
-                </td>
+        <div class="flex items-center gap-3">
+            <a href="#"
+               class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm hover:bg-indigo-500">
+                ایجاد نامه جدید
+            </a>
+        </div>
 
-                <td>
-                    {{ ref.status }}
-                </td>
+    </div>
 
-                <td>
-                    {{ ref.created_at }}
-                </td>
-            </tr>
-        {% empty %}
-            <tr>
-                <td colspan="5">
-                    هیچ نامه‌ای در کارتابل دریافتی وجود ندارد.
-                </td>
-            </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-sm text-slate-500">ارجاع‌های دریافتی</div>
+            <div class="text-3xl font-bold mt-2">{{ stats.total|default:0 }}</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-sm text-slate-500">در انتظار اقدام</div>
+            <div class="text-3xl font-bold mt-2 text-yellow-600">{{ stats.pending|default:0 }}</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-sm text-slate-500">مشاهده‌شده</div>
+            <div class="text-3xl font-bold mt-2 text-blue-600">{{ stats.seen|default:0 }}</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-sm text-slate-500">برگشتی</div>
+            <div class="text-3xl font-bold mt-2 text-red-600">{{ stats.returned|default:0 }}</div>
+        </div>
+
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div>
+                <h2 class="font-bold text-slate-800">لیست ارجاع‌ها</h2>
+                <p class="text-xs text-slate-500 mt-1">
+                    سمت فعال: {{ current_position|default:"نامشخص" }}
+                </p>
+            </div>
+
+            <form method="get" class="flex items-center gap-2">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ request.GET.q }}"
+                    placeholder="جستجو در موضوع یا شماره..."
+                    class="w-72 rounded-xl border border-slate-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+
+                <button class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm hover:bg-slate-700">
+                    جستجو
+                </button>
+            </form>
+        </div>
+
+        {% if referrals %}
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="px-5 py-3 text-right text-xs font-bold text-slate-500 uppercase">شماره</th>
+                            <th class="px-5 py-3 text-right text-xs font-bold text-slate-500 uppercase">موضوع</th>
+                            <th class="px-5 py-3 text-right text-xs font-bold text-slate-500 uppercase">فرستنده</th>
+                            <th class="px-5 py-3 text-right text-xs font-bold text-slate-500 uppercase">وضعیت</th>
+                            <th class="px-5 py-3 text-right text-xs font-bold text-slate-500 uppercase">تاریخ ارجاع</th>
+                            <th class="px-5 py-3 text-right text-xs font-bold text-slate-500 uppercase">عملیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-slate-100 bg-white">
+                        {% for ref in referrals %}
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="px-5 py-4 whitespace-nowrap text-sm font-medium text-slate-800">
+                                    {{ ref.letter.letter_number|default:"بدون شماره" }}
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    <div class="font-medium text-slate-900">
+                                        {{ ref.letter.subject|default:"بدون موضوع" }}
+                                    </div>
+                                    <div class="text-xs text-slate-500 mt-1">
+                                        شناسه: {{ ref.letter.id }}
+                                    </div>
+                                </td>
+
+                                <td class="px-5 py-4 text-sm text-slate-700">
+                                    {{ ref.from_position }}
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    {% include "partials/_status_badge.html" with status=ref.status %}
+                                </td>
+
+                                <td class="px-5 py-4 text-sm text-slate-500 whitespace-nowrap">
+                                    {{ ref.created_at|date:"Y/m/d H:i" }}
+                                </td>
+
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    <div class="flex items-center gap-2">
+                                        <a href="#"
+                                           class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-medium hover:bg-indigo-100">
+                                            مشاهده
+                                        </a>
+
+                                        <a href="#"
+                                           class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium hover:bg-slate-200">
+                                            ارجاع
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="px-5 py-4 border-t border-slate-200">
+                {% include "partials/_pagination.html" %}
+            </div>
+
+        {% else %}
+
+            <div class="p-6">
+                {% include "partials/_empty_state.html" with title="کارتابل دریافتی خالی است" description="هیچ ارجاع در انتظار اقدامی برای سمت فعال شما وجود ندارد." %}
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

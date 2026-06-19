@@ -1,0 +1,21 @@
+{% if status == "PENDING" %}
+    <span class="inline-flex items-center rounded-full bg-yellow-100 text-yellow-800 px-2.5 py-1 text-xs font-medium">
+        در انتظار اقدام
+    </span>
+{% elif status == "DONE" %}
+    <span class="inline-flex items-center rounded-full bg-green-100 text-green-800 px-2.5 py-1 text-xs font-medium">
+        اقدام شده
+    </span>
+{% elif status == "RETURNED" %}
+    <span class="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2.5 py-1 text-xs font-medium">
+        برگشت داده شده
+    </span>
+{% elif status == "SEEN" %}
+    <span class="inline-flex items-center rounded-full bg-blue-100 text-blue-800 px-2.5 py-1 text-xs font-medium">
+        مشاهده شده
+    </span>
+{% else %}
+    <span class="inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2.5 py-1 text-xs font-medium">
+        {{ status }}
+    </span>
+{% endif %}

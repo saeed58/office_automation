@@ -4,7 +4,6 @@ from apps.referrals.models import ReferralStatus
 
 
 def get_inbox_referrals(position):
-
     return (
         Referral.objects
         .filter(
@@ -14,7 +13,9 @@ def get_inbox_referrals(position):
         .select_related(
             "letter",
             "from_position",
+            "from_position__department",
             "to_position",
+            "to_position__department",
         )
         .order_by("-created_at")
     )

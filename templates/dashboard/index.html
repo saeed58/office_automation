@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}داشبورد{% endblock %}
+
+{% block content %}
+
+<div class="space-y-6">
+
+    <div>
+        <h1 class="text-2xl font-bold">داشبورد</h1>
+        <p class="text-sm text-slate-500 mt-1">
+            نمای کلی وضعیت سیستم
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        <div class="bg-white border rounded-xl p-5">
+            <div class="text-sm text-slate-500">سمت فعال</div>
+            <div class="text-lg font-bold mt-2">
+                {{ current_position|default:"نامشخص" }}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

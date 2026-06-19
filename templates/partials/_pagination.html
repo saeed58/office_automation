@@ -1,0 +1,26 @@
+{% if page_obj.has_other_pages %}
+    <div class="flex items-center justify-between mt-6">
+
+        <div class="text-sm text-slate-500">
+            صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+        </div>
+
+        <div class="flex items-center gap-2">
+
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}"
+                   class="px-3 py-2 rounded-lg border bg-white hover:bg-slate-50 text-sm">
+                    قبلی
+                </a>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}"
+                   class="px-3 py-2 rounded-lg border bg-white hover:bg-slate-50 text-sm">
+                    بعدی
+                </a>
+            {% endif %}
+
+        </div>
+    </div>
+{% endif %}

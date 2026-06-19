@@ -1,0 +1,58 @@
+<aside class="w-72 bg-slate-900 text-slate-100 hidden lg:flex lg:flex-col">
+
+    <div class="h-16 flex items-center px-6 border-b border-slate-800">
+        <div>
+            <div class="text-lg font-bold">اتوماسیون مکاتبات</div>
+            <div class="text-xs text-slate-400 mt-1">نسخه آزمایشی سازمانی</div>
+        </div>
+    </div>
+
+    <nav class="flex-1 px-4 py-5 space-y-1">
+
+        <a href="{% url 'dashboard:index' %}"
+           class="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-slate-800 transition">
+            <span>داشبورد</span>
+        </a>
+
+        <div class="pt-4 pb-2 text-xs text-slate-500 px-4">کارتابل</div>
+
+        <a href="{% url 'cartable:inbox' %}"
+           class="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-slate-800 transition">
+            <span>دریافتی</span>
+            {% if inbox_count %}
+                <span class="bg-red-500 text-white text-xs rounded-full px-2 py-0.5">
+                    {{ inbox_count }}
+                </span>
+            {% endif %}
+        </a>
+
+        <a href="{% url 'cartable:sent' %}"
+           class="flex items-center px-4 py-3 rounded-xl hover:bg-slate-800 transition">
+            ارسالی
+        </a>
+
+        <a href="{% url 'cartable:drafts' %}"
+           class="flex items-center px-4 py-3 rounded-xl hover:bg-slate-800 transition">
+            پیش‌نویس‌ها
+        </a>
+
+        <a href="#"
+           class="flex items-center px-4 py-3 rounded-xl hover:bg-slate-800 transition">
+            بایگانی
+        </a>
+
+        <div class="pt-4 pb-2 text-xs text-slate-500 px-4">نامه‌ها</div>
+
+        <a href="#"
+           class="flex items-center px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 transition">
+            ایجاد نامه جدید
+        </a>
+
+    </nav>
+
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
+        <div>وضعیت سیستم: پایدار</div>
+        <div class="mt-1">Build: dev</div>
+    </div>
+
+</aside>

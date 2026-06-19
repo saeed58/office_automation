@@ -10,6 +10,8 @@ urlpatterns = [
     path("documents/", include("apps.documents.urls")),
     path("api/letters/", include("apps.letters.urls")),
     path("api/cartable/", include("apps.cartable.urls")),
+    path("dashboard/", include("apps.dashboard.urls")),
+    path("letters/", include("apps.letters.urls")),
 ]
 
 

@@ -1,11 +1,13 @@
 from django.urls import path
 from . import views
 
+app_name = "cartable"
+
 urlpatterns = [
-    path("inbox/", views.inbox_view, name="cartable_inbox"),
-    path("sent/", views.sent_view, name="cartable_sent"),
-    path("returned/", views.returned_view, name="cartable_returned"),
-    path("done/", views.done_view, name="cartable_done"),
-    path("pending/", views.pending_view, name="cartable_pending"),
-    path("drafts/", views.drafts_view, name="cartable_drafts"),
+    path("inbox/", views.inbox_view, name="inbox"),
+    path("sent/", views.sent_view, name="sent"),
+    path("returned/", views.returned_view, name="returned"),
+    path("done/", views.done_view, name="done"),
+    path("pending/", views.pending_view, name="pending"),
+    path("drafts/", views.drafts_view, name="drafts"),
 ]
