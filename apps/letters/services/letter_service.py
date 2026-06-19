@@ -7,6 +7,12 @@ from apps.letters.models import Letter, LetterStatus
 from apps.letters.state_machine import validate_transition
 from apps.organizations.models import Position
 
+from django.core.exceptions import ValidationError
+from django.db import transaction
+
+from apps.numbering.services import NumberingService
+from apps.audit.models import LetterActionLog, LetterActionType
+
 
 class LetterService:
     """
@@ -332,6 +338,50 @@ class LetterService:
                 "from_status": LetterStatus.SENT,
                 "to_status": LetterStatus.ARCHIVED,
                 "archived_at": letter.archived_at.isoformat(),
+            },
+        )
+
+        return letter
+
+    @classmethod
+    @transaction.atomic
+    def assign_official_number(
+        cls,
+        *,
+        letter,
+        actor_user,
+        actor_position,
+        year: int,
+        numbering_rule_code: str = "OFFICIAL_LETTER",
+    ):
+        letter = letter.__class__.objects.select_for_update().get(id=letter.id)
+
+        if letter.letter_number:
+            raise ValidationError("Letter already has an official number.")
+
+        if not actor_position.department:
+            raise ValidationError("Actor position must belong to a department.")
+
+        number = NumberingService.generate_number(
+            rule_code=numbering_rule_code,
+            year=year,
+            department=actor_position.department,
+            position=actor_position,
+        )
+
+        letter.letter_number = number
+        letter.save(update_fields=["letter_number", "updated_at"])
+
+        LetterActionLog.objects.create(
+            letter=letter,
+            actor_user=actor_user,
+            actor_position=actor_position,
+            action_type=LetterActionType.NUMBER_ASSIGNED,
+            description="شماره رسمی برای نامه ثبت شد.",
+            metadata={
+                "letter_number": number,
+                "numbering_rule_code": numbering_rule_code,
+                "year": year,
             },
         )
 

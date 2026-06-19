@@ -1,0 +1,8 @@
+from django.apps import AppConfig
+
+
+class NumberingConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.numbering"
+    label = "numbering"
+    verbose_name = "شماره‌گذاری"

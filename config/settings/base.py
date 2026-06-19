@@ -37,6 +37,7 @@ PROJECT_APPS = [
     "apps.delegations",
     "apps.audit",
     "apps.cartable",
+    "apps.numbering",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + PROJECT_APPS

@@ -16,6 +16,7 @@ class LetterActionType(models.TextChoices):
     STATUS_CHANGED = "STATUS_CHANGED", "تغییر وضعیت"
     REFERRED = "REFERRED", "ارجاع نامه"
     RETURNED = "RETURNED", "بازگشت نامه"
+    NUMBER_ASSIGNED = "NUMBER_ASSIGNED", "شماره‌گذاری شد"
 
 
 class LetterActionLog(BaseModel):

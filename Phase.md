@@ -119,3 +119,22 @@
 چه نامه‌هایی را ارسال کرده؟
 چه نامه‌هایی هنوز ندیده؟
 چه نامه‌هایی اقدام شده؟
+
+# Phase 5
+
+تولید شماره نامه یکتا، قابل ردیابی، قابل تنظیم، و مقاوم در برابر Race Condition.
+
+[ ] اپ numbering ساخته شد.
+[ ] NumberingConfig اضافه شد.
+[ ] app در INSTALLED_APPS ثبت شد.
+[ ] مدل NumberingRule ساخته شد.
+[ ] مدل NumberingSequence ساخته شد.
+[ ] migration انجام شد.
+[ ] قانون OFFICIAL_LETTER ساخته شد.
+[ ] NumberingService.generate_number کار می‌کند.
+[ ] شماره‌ها یکتا و ترتیبی هستند.
+[ ] شماره‌ها بر اساس سال ریست می‌شوند.
+[ ] شماره‌ها بر اساس department جدا می‌شوند.
+[ ] LetterService.assign_official_number اضافه شد.
+[ ] نامه Draft فقط یک بار شماره رسمی می‌گیرد.
+[ ] Audit Log شماره‌گذاری ثبت می‌شود.
