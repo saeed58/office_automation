@@ -13,6 +13,7 @@ from apps.documents.models import (
 from apps.documents.validators import validate_document_file
 
 
+
 class LetterDocumentService:
     @staticmethod
     def _ensure_actor(actor_user, actor_position):
@@ -212,3 +213,48 @@ class LetterDocumentService:
         )
 
         return document
+    
+    @classmethod
+    @transaction.atomic
+    def log_document_download(
+        cls,
+        *,
+        version,
+        actor_user,
+        actor_position=None,
+        request=None,
+    ):
+        document = version.document
+        letter = document.letter
+
+        ip_address = None
+        user_agent = ""
+
+        if request is not None:
+            ip_address = request.META.get("HTTP_X_FORWARDED_FOR")
+            if ip_address:
+                ip_address = ip_address.split(",")[0].strip()
+            else:
+                ip_address = request.META.get("REMOTE_ADDR")
+
+            user_agent = request.META.get("HTTP_USER_AGENT", "")
+
+        LetterActionLog.objects.create(
+            letter=letter,
+            actor_user=actor_user,
+            actor_position=actor_position,
+            action_type=LetterActionType.DOCUMENT_DOWNLOADED,
+            description="سند نامه دانلود شد.",
+            metadata={
+                "document_id": str(document.id),
+                "document_title": document.title,
+                "version_id": str(version.id),
+                "version_number": version.version_number,
+                "original_filename": version.original_filename,
+                "file_size": version.file_size,
+                "checksum_sha256": version.checksum_sha256,
+                "ip_address": ip_address,
+                "user_agent": user_agent,
+            },
+        )
+

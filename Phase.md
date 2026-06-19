@@ -169,3 +169,35 @@ Letter Attachments & Files
 [ ] نسخه جدید تست شد.
 [ ] حذف نرم تست شد.
 [ ] Audit Log آپلود/نسخه/حذف ثبت شد.
+
+# Phase 7
+
+فاز ۷ — Secure File Access & Download API
+یعنی:
+در فاز ۶ فایل‌ها را ذخیره کردیم، ولی هنوز اگر در development از MEDIA_URL استفاده شود، فایل‌ها مستقیم قابل مشاهده‌اند.
+
+در فاز ۷ می‌خواهیم:
+
+دانلود فایل فقط از طریق API/View امن انجام شود.
+کاربر باید لاگین باشد.
+کاربر باید از نظر سازمانی به نامه دسترسی داشته باشد.
+فایل و سند باید فعال/معتبر باشند.
+دانلود فایل در Audit Log ثبت شود.
+معماری برای production آماده شود:
+حالت ساده با Django FileResponse
+حالت حرفه‌ای با Nginx X-Accel-Redirect
+
+[ ] DOCUMENT_DOWNLOADED به LetterActionType اضافه شد.
+[ ] permissions.py ساخته شد.
+[ ] user_can_access_letter پیاده‌سازی شد.
+[ ] user_can_access_document_version پیاده‌سازی شد.
+[ ] selector دریافت نسخه با id ساخته شد.
+[ ] log_document_download به سرویس اضافه شد.
+[ ] views.py برای دانلود امن ساخته شد.
+[ ] urls.py documents تکمیل شد.
+[ ] documents urls در urls اصلی include شد.
+[ ] دانلود بدون login تست شد.
+[ ] دانلود با user غیرمجاز تست شد.
+[ ] دانلود با user مجاز تست شد.
+[ ] Audit Log دانلود بررسی شد.
+[ ] MEDIA direct serving در production غیرفعال/غیرعمومی شد.

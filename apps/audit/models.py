@@ -20,6 +20,7 @@ class LetterActionType(models.TextChoices):
     DOCUMENT_UPLOADED = "DOCUMENT_UPLOADED", "سند بارگذاری شد"
     DOCUMENT_VERSION_UPLOADED = "DOCUMENT_VERSION_UPLOADED", "نسخه جدید سند بارگذاری شد"
     DOCUMENT_DEACTIVATED = "DOCUMENT_DEACTIVATED", "سند غیرفعال شد"
+    DOCUMENT_DOWNLOADED = "DOCUMENT_DOWNLOADED", "سند دانلود شد"
 
 
 class LetterActionLog(BaseModel):

@@ -46,3 +46,21 @@ def get_current_document_version(document):
         .first()
     )
 
+
+from django.shortcuts import get_object_or_404
+
+from apps.documents.models import LetterDocumentVersion
+
+
+def get_document_version_by_id(version_id):
+    return get_object_or_404(
+        LetterDocumentVersion.objects.select_related(
+            "document",
+            "document__letter",
+            "uploaded_by_user",
+            "uploaded_by_position",
+        ),
+        id=version_id,
+    )
+
+
