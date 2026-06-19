@@ -1,5 +1,8 @@
 from django.apps import AppConfig
 
 
-class AttachmentsConfig(AppConfig):
+class OrganizationsConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
     name = 'apps.attachments'
+    label = 'attachments'
+    

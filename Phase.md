@@ -1,12 +1,31 @@
 # Phase 1
 
-[ ] پروژه بدون خطا اجرا می‌شود.
-[ ] PostgreSQL متصل است.
-[ ] migrate با موفقیت انجام شده.
-[ ] AUTH_USER_MODEL از ابتدا روی accounts.User تنظیم شده.
-[ ] BaseModel با UUID آماده است.
-[ ] Department در Admin قابل مدیریت است.
-[ ] Position در Admin قابل مدیریت است.
-[ ] PositionAssignment در Admin قابل مدیریت است.
-[ ] User سفارشی در Admin قابل مدیریت است.
-[ ] حداقل یک کاربر به یک سمت فعال وصل شده.
+ساختار
+[x] apps/ namespace
+[x] split settings
+[x] PostgreSQL
+[x] Custom User
+[x] BaseModel
+[x] Department
+[x] Position
+[x] PositionAssignment
+[x] Admin
+تست‌های عملی
+[x] python manage.py makemigrations
+[x] python manage.py migrate
+[x] python manage.py createsuperuser
+[x] ورود به /admin/
+[x] ساخت Department
+[x] ساخت Position
+[x] ساخت User
+[x] ساخت PositionAssignment
+
+
+# Phase 2
+در پایان این فاز باید بتوانیم:
+
+نامه بسازیم.
+وضعیت نامه را با State Machine کنترل کنیم.
+همه اقدامات مهم روی نامه را در Audit Log ثبت کنیم.
+هیچ View یا Adminای مستقیماً business logic را اجرا نکند.
+پایه آماده شود برای فاز بعدی یعنی Referral / ارجاع.
