@@ -187,6 +187,21 @@ Letter Attachments & Files
 حالت ساده با Django FileResponse
 حالت حرفه‌ای با Nginx X-Accel-Redirect
 
+User Request
+   ↓
+Login Required
+   ↓
+Load Document Version
+   ↓
+Check Document Is Active
+   ↓
+Check User Access To Letter
+   ↓
+Log Download
+   ↓
+Return FileResponse or X-Accel-Redirect
+
+
 [ ] DOCUMENT_DOWNLOADED به LetterActionType اضافه شد.
 [ ] permissions.py ساخته شد.
 [ ] user_can_access_letter پیاده‌سازی شد.
@@ -201,3 +216,65 @@ Letter Attachments & Files
 [ ] دانلود با user مجاز تست شد.
 [ ] Audit Log دانلود بررسی شد.
 [ ] MEDIA direct serving در production غیرفعال/غیرعمومی شد.
+
+
+# Phase 8
+
+ Search, Filtering & Letter Query Engine
+ن فاز یکی از مهم‌ترین قسمت‌های اتوماسیون اداری است.
+
+در عمل بیشترین استفاده کاربران از سیستم جستجوی نامه‌هاست.
+
+در سازمان‌ها معمولاً ۷۰٪ تعامل کاربر این است:
+
+«نامه فلان شماره را پیدا کن»
+«نامه‌های وارده امروز»
+«نامه‌های ارجاع شده به من»
+«نامه‌های پاسخ داده نشده»
+«نامه‌های مربوط به فلان واحد»
+پس ما در این فاز یک Query Engine حرفه‌ای برای نامه‌ها می‌سازیم.
+
+پیاده‌سازی:
+
+1️⃣ Letter Search API
+جستجو بر اساس:
+
+شماره نامه
+موضوع
+متن نامه
+فرستنده
+گیرنده
+شماره اندیکاتور
+تاریخ
+2️⃣ فیلترهای حرفه‌ای
+مثل:
+
+نامه‌های وارده
+نامه‌های صادره
+نامه‌های ارجاع شده به من
+نامه‌های ایجاد شده توسط من
+نامه‌های یک واحد خاص
+نامه‌های دارای پیوست
+نامه‌های در یک بازه زمانی
+3️⃣ Full‑Text Search
+جستجو در:
+
+subject
+body
+metadata
+4️⃣ Pagination
+برای performance:
+
+مثلاً:
+
+text
+?page=1
+?page_size=25
+5️⃣ Sorting
+مرتب‌سازی:
+
+جدیدترین
+قدیمی‌ترین
+شماره نامه
+تاریخ ایجاد
+

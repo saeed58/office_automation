@@ -8,6 +8,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("cartable/", include("apps.cartable.urls")),
     path("documents/", include("apps.documents.urls")),
+    path("api/letters/", include("apps.letters.urls")),
 ]
 
 
