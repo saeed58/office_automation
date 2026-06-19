@@ -1,0 +1,55 @@
+<h2>کارتابل دریافتی</h2>
+
+<p>
+    سمت فعال:
+    {{ current_position }}
+</p>
+
+<p>
+    تعداد ارجاعات:
+    {{ referrals|length }}
+</p>
+
+<table border="1" cellpadding="8">
+    <thead>
+        <tr>
+            <th>موضوع</th>
+            <th>فرستنده</th>
+            <th>گیرنده</th>
+            <th>وضعیت</th>
+            <th>تاریخ</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for ref in referrals %}
+            <tr>
+                <td>
+                    {{ ref.letter.subject }}
+                </td>
+
+                <td>
+                    {{ ref.from_position }}
+                </td>
+
+                <td>
+                    {{ ref.to_position }}
+                </td>
+
+                <td>
+                    {{ ref.status }}
+                </td>
+
+                <td>
+                    {{ ref.created_at }}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5">
+                    هیچ نامه‌ای در کارتابل دریافتی وجود ندارد.
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

@@ -1,9 +1,11 @@
 from django.urls import path
-
-from .views import inbox_view, pending_view, sent_view
+from . import views
 
 urlpatterns = [
-    path("inbox/", inbox_view),
-    path("pending/", pending_view),
-    path("sent/", sent_view),
+    path("inbox/", views.inbox_view, name="cartable_inbox"),
+    path("sent/", views.sent_view, name="cartable_sent"),
+    path("returned/", views.returned_view, name="cartable_returned"),
+    path("done/", views.done_view, name="cartable_done"),
+    path("pending/", views.pending_view, name="cartable_pending"),
+    path("drafts/", views.drafts_view, name="cartable_drafts"),
 ]

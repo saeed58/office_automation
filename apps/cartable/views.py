@@ -1,62 +1,102 @@
+from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
 
-from apps.cartable.selectors import (
-    get_user_inbox,
-    get_user_pending,
-    get_user_sent,
+from .selectors import (
+    get_inbox_referrals,
+    get_sent_referrals,
+    get_returned_referrals,
+    get_done_referrals,
+    get_pending_referrals,
+    get_draft_letters,
 )
-
 
 @login_required
 def inbox_view(request):
 
-    referrals = get_user_inbox(request.user)[:50]
+    position = request.current_position
 
-    data = []
+    # print("CURRENT POSITION:", position)
 
-    for r in referrals:
-        data.append({
-            "letter_id": str(r.letter.id),
-            "subject": r.letter.subject,
-            "from_position": str(r.from_position),
-            "to_position": str(r.to_position),
-            "status": r.status,
-            "created_at": r.created_at.isoformat(),
-        })
+    referrals = get_inbox_referrals(position)
 
-    return JsonResponse({"results": data})
+    # print("REFERRAL COUNT:", referrals.count())
 
+    return render(
+        request,
+        "cartable/inbox.html",
+        {
+            "referrals": referrals,
+            
+        },
+    )
 
-@login_required
-def pending_view(request):
-
-    referrals = get_user_pending(request.user)[:50]
-
-    data = []
-
-    for r in referrals:
-        data.append({
-            "letter": r.letter.subject,
-            "from": str(r.from_position),
-            "status": r.status,
-        })
-
-    return JsonResponse({"results": data})
 
 
 @login_required
 def sent_view(request):
 
-    referrals = get_user_sent(request.user)[:50]
+    position = request.current_position
 
-    data = []
+    referrals = get_sent_referrals(position)
 
-    for r in referrals:
-        data.append({
-            "letter": r.letter.subject,
-            "to": str(r.to_position),
-            "status": r.status,
-        })
+    return render(
+        request,
+        "cartable/sent.html",
+        {"referrals": referrals},
+    )
 
-    return JsonResponse({"results": data})
+
+@login_required
+def returned_view(request):
+
+    position = request.current_position
+
+    referrals = get_returned_referrals(position)
+
+    return render(
+        request,
+        "cartable/returned.html",
+        {"referrals": referrals},
+    )
+
+
+@login_required
+def done_view(request):
+
+    position = request.current_position
+
+    referrals = get_done_referrals(position)
+
+    return render(
+        request,
+        "cartable/done.html",
+        {"referrals": referrals},
+    )
+
+
+@login_required
+def pending_view(request):
+
+    position = request.current_position
+
+    referrals = get_pending_referrals(position)
+
+    return render(
+        request,
+        "cartable/pending.html",
+        {"referrals": referrals},
+    )
+
+
+@login_required
+def drafts_view(request):
+
+    position = request.current_position
+
+    letters = get_draft_letters(position)
+
+    return render(
+        request,
+        "cartable/drafts.html",
+        {"letters": letters},
+    )
