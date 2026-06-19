@@ -17,6 +17,9 @@ class LetterActionType(models.TextChoices):
     REFERRED = "REFERRED", "ارجاع نامه"
     RETURNED = "RETURNED", "بازگشت نامه"
     NUMBER_ASSIGNED = "NUMBER_ASSIGNED", "شماره‌گذاری شد"
+    DOCUMENT_UPLOADED = "DOCUMENT_UPLOADED", "سند بارگذاری شد"
+    DOCUMENT_VERSION_UPLOADED = "DOCUMENT_VERSION_UPLOADED", "نسخه جدید سند بارگذاری شد"
+    DOCUMENT_DEACTIVATED = "DOCUMENT_DEACTIVATED", "سند غیرفعال شد"
 
 
 class LetterActionLog(BaseModel):
