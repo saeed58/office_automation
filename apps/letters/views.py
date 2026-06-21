@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from apps.core.pagination import paginate_queryset
 from apps.letters.models import Letter
 from apps.letters.forms import LetterCreateForm
-from apps.letters.services import LetterService
+from apps.letters.services.letter_service import LetterService
 
 
 @login_required

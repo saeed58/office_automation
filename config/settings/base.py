@@ -40,6 +40,7 @@ PROJECT_APPS = [
     "apps.numbering",
     "apps.documents",
     "apps.dashboard",
+    "apps.permissions",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + PROJECT_APPS

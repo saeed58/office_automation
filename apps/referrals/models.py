@@ -107,7 +107,7 @@ class Referral(BaseModel):
 
         constraints = [
             models.CheckConstraint(
-                check=~Q(from_position=models.F("to_position")),
+                condition=~Q(from_position=models.F("to_position")),
                 name="referral_from_and_to_positions_must_differ",
             ),
         ]

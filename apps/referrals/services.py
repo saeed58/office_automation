@@ -3,46 +3,18 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.audit.models import LetterActionLog, LetterActionType
-from apps.organizations.models import Position, PositionAssignment
+from apps.permissions.services import LetterPermissionService
 from apps.referrals.models import Referral, ReferralStatus
 from apps.referrals.state_machine import validate_transition
 
 
 class ReferralService:
-    """
-    Service layer for letter referrals.
-
-    Rules:
-    - Referrals are position-based.
-    - Actor user must have an active assignment to actor_position.
-    - Business operations must go through this service.
-    """
-
-    @staticmethod
-    def _ensure_position_is_active(position: Position) -> None:
-        if not position or not position.is_active:
-            raise PermissionDenied("Position is not active.")
-
-    @staticmethod
-    def _ensure_user_has_position(*, user, position: Position) -> None:
-        exists = PositionAssignment.objects.filter(
-            user=user,
-            position=position,
-            is_active=True,
-            ended_at__isnull=True,
-        ).exists()
-
-        if not exists:
-            raise PermissionDenied(
-                "User does not have an active assignment to this position."
-            )
-
     @staticmethod
     def _log_action(
         *,
         letter,
         actor_user,
-        actor_position: Position,
+        actor_position,
         action_type: str,
         description: str = "",
         metadata: dict | None = None,
@@ -57,7 +29,7 @@ class ReferralService:
         )
 
     @staticmethod
-    def _validate_parent_referral(*, letter, parent_referral: Referral | None) -> None:
+    def _validate_parent_referral(*, letter, parent_referral):
         if not parent_referral:
             return
 
@@ -72,12 +44,7 @@ class ReferralService:
             )
 
     @staticmethod
-    def _ensure_no_duplicate_active_referral(
-        *,
-        letter,
-        from_position: Position,
-        to_position: Position,
-    ) -> None:
+    def _ensure_no_duplicate_active_referral(*, letter, from_position, to_position):
         exists = Referral.objects.filter(
             letter=letter,
             from_position=from_position,
@@ -99,23 +66,20 @@ class ReferralService:
         cls,
         *,
         letter,
-        from_position: Position,
-        to_position: Position,
+        from_position,
+        to_position,
         actor_user,
         note: str = "",
-        parent_referral: Referral | None = None,
-    ) -> Referral:
-        """
-        Refers a letter from one position to another.
-        """
-
-        cls._ensure_position_is_active(from_position)
-        cls._ensure_position_is_active(to_position)
-
-        cls._ensure_user_has_position(
-            user=actor_user,
-            position=from_position,
+        parent_referral=None,
+    ):
+        LetterPermissionService.assert_can_refer_letter(
+            letter=letter,
+            actor_user=actor_user,
+            actor_position=from_position,
         )
+
+        if not to_position or not to_position.is_active:
+            raise PermissionDenied("Target position is not active.")
 
         if from_position.id == to_position.id:
             raise ValidationError("Cannot refer a letter to the same position.")
@@ -163,16 +127,16 @@ class ReferralService:
     def mark_as_seen(
         cls,
         *,
-        referral: Referral,
+        referral,
         actor_user,
-        actor_position: Position,
-    ) -> Referral:
+        actor_position,
+    ):
         referral = Referral.objects.select_for_update().get(id=referral.id)
 
-        cls._ensure_position_is_active(actor_position)
-        cls._ensure_user_has_position(
-            user=actor_user,
-            position=actor_position,
+        LetterPermissionService.assert_can_view_letter(
+            letter=referral.letter,
+            actor_user=actor_user,
+            actor_position=actor_position,
         )
 
         if referral.to_position_id != actor_position.id:
@@ -186,7 +150,6 @@ class ReferralService:
         validate_transition(referral.status, ReferralStatus.SEEN)
 
         previous_status = referral.status
-
         referral.status = ReferralStatus.SEEN
         referral.seen_at = timezone.now()
         referral.save(update_fields=["status", "seen_at", "updated_at"])
@@ -212,28 +175,22 @@ class ReferralService:
     def complete_referral(
         cls,
         *,
-        referral: Referral,
+        referral,
         actor_user,
-        actor_position: Position,
+        actor_position,
         response_note: str = "",
-    ) -> Referral:
+    ):
         referral = Referral.objects.select_for_update().get(id=referral.id)
 
-        cls._ensure_position_is_active(actor_position)
-        cls._ensure_user_has_position(
-            user=actor_user,
-            position=actor_position,
+        LetterPermissionService.assert_can_complete_referral(
+            referral=referral,
+            actor_user=actor_user,
+            actor_position=actor_position,
         )
-
-        if referral.to_position_id != actor_position.id:
-            raise PermissionDenied(
-                "Only the recipient position can complete this referral."
-            )
 
         validate_transition(referral.status, ReferralStatus.DONE)
 
         previous_status = referral.status
-
         referral.status = ReferralStatus.DONE
         referral.response_note = response_note
         referral.acted_at = timezone.now()
@@ -268,28 +225,22 @@ class ReferralService:
     def return_referral(
         cls,
         *,
-        referral: Referral,
+        referral,
         actor_user,
-        actor_position: Position,
+        actor_position,
         response_note: str = "",
-    ) -> Referral:
+    ):
         referral = Referral.objects.select_for_update().get(id=referral.id)
 
-        cls._ensure_position_is_active(actor_position)
-        cls._ensure_user_has_position(
-            user=actor_user,
-            position=actor_position,
+        LetterPermissionService.assert_can_return_referral(
+            referral=referral,
+            actor_user=actor_user,
+            actor_position=actor_position,
         )
-
-        if referral.to_position_id != actor_position.id:
-            raise PermissionDenied(
-                "Only the recipient position can return this referral."
-            )
 
         validate_transition(referral.status, ReferralStatus.RETURNED)
 
         previous_status = referral.status
-
         referral.status = ReferralStatus.RETURNED
         referral.response_note = response_note
         referral.acted_at = timezone.now()
@@ -312,7 +263,6 @@ class ReferralService:
                 "referral_id": str(referral.id),
                 "from_status": previous_status,
                 "to_status": ReferralStatus.RETURNED,
-                "returned_to_position_id": str(referral.from_position_id),
                 "response_note": response_note,
                 "acted_at": referral.acted_at.isoformat(),
             },
@@ -325,28 +275,22 @@ class ReferralService:
     def cancel_referral(
         cls,
         *,
-        referral: Referral,
+        referral,
         actor_user,
-        actor_position: Position,
+        actor_position,
         reason: str = "",
-    ) -> Referral:
+    ):
         referral = Referral.objects.select_for_update().get(id=referral.id)
 
-        cls._ensure_position_is_active(actor_position)
-        cls._ensure_user_has_position(
-            user=actor_user,
-            position=actor_position,
+        LetterPermissionService.assert_can_cancel_referral(
+            referral=referral,
+            actor_user=actor_user,
+            actor_position=actor_position,
         )
-
-        if referral.from_position_id != actor_position.id:
-            raise PermissionDenied(
-                "Only the sender position can cancel this referral."
-            )
 
         validate_transition(referral.status, ReferralStatus.CANCELLED)
 
         previous_status = referral.status
-
         referral.status = ReferralStatus.CANCELLED
         referral.response_note = reason
         referral.acted_at = timezone.now()

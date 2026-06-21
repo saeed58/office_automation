@@ -152,6 +152,13 @@ class PositionAssignment(BaseModel):
         verbose_name="فعال است؟",
     )
 
+    is_secretariat = models.BooleanField(
+        default=False,
+        db_index=True,
+        verbose_name="سمت دبیرخانه",
+    )
+    
+
     class Meta:
         verbose_name = "انتصاب سمت"
         verbose_name_plural = "انتصاب‌های سمت"
@@ -194,3 +201,5 @@ class PositionAssignment(BaseModel):
             "is_active",
             "updated_at",
         ])
+    def is_secretariat_position(position) -> bool:
+        return bool(position and position.is_active and position.is_secretariat)
