@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>ارجاع نامه</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <textarea name="note" placeholder="توضیح"></textarea>
+
+    <button type="submit">
+        ارجاع
+    </button>
+
+</form>
+
+{% endblock %}

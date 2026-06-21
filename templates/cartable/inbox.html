@@ -1,184 +1,42 @@
-<!-- templates/cartable/inbox.html -->
 {% extends "base.html" %}
 
 {% block title %}کارتابل{% endblock %}
 
-{% block page_header %}
-<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-    <div>
-        <h1 class="text-xl font-bold text-slate-800">کارتابل</h1>
-        <p class="mt-1 text-sm text-slate-500">ارجاع‌های دریافتی در سمت فعال شما</p>
-    </div>
-    
-    <!-- فیلد جستجوی آنی با HTMX -->
-    <div class="relative w-full sm:w-64">
-        <input 
-            type="text" 
-            name="q" 
-            placeholder="جستجو در موضوع یا شماره نامه..." 
-            hx-get="{% url 'cartable:inbox' %}" 
-            hx-trigger="keyup changed delay:500ms, search" 
-            hx-target="#inbox-list-container" 
-            hx-swap="outerHTML"
-            class="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-        />
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-        </div>
-    </div>
-
-    <div class="text-xs text-slate-500 hidden md:block">
-        ناوبری صفحه‌کلید: <span class="font-medium text-slate-700">J / K</span> یا <span class="font-medium text-slate-700">↑ / ↓</span>
-    </div>
-</div>
-{% endblock %}
-
 {% block content %}
-<!-- بخش کارت‌های آمار -->
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-    {% include "partials/_stat_card.html" with label="کل ارجاع‌ها" value=stats.total %}
-    {% include "partials/_stat_card.html" with label="در انتظار اقدام" value=stats.pending %}
-    {% include "partials/_stat_card.html" with label="مشاهده شده" value=stats.seen %}
-    {% include "partials/_stat_card.html" with label="برگشتی" value=stats.returned %}
-</div>
 
-{% if page_obj %}
-<div 
-    x-data="cartableInbox()" 
-    x-init="init()" 
-    class="grid grid-cols-1 xl:grid-cols-12 gap-6"
->
-    <!-- ستون راست: لیست نامه‌ها -->
-    <section class="xl:col-span-5 2xl:col-span-4">
-        {% include "cartable/_inbox_list.html" %}
-    </section>
+<h2 class="text-xl font-bold mb-4">
+ارجاع‌های دریافتی
+</h2>
 
-    <!-- ستون چپ: پنل نمایش نامه -->
-    <section class="xl:col-span-7 2xl:col-span-8">
-        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden min-h-[70vh] relative">
-            <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-sm font-semibold text-slate-800">پیش‌نمایش نامه</h2>
-                    <p class="mt-1 text-xs text-slate-500">جزئیات ارجاع انتخاب‌ شده</p>
-                </div>
-                <!-- افکت لودینگ زیبا هنگام دریافت اطلاعات با HTMX -->
-                <div id="preview-loader" class="htmx-indicator flex items-center gap-2 text-xs text-blue-600">
-                    <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                    </svg>
-                    <span>در حال بارگذاری...</span>
-                </div>
-            </div>
+{% for r in referrals %}
 
-            <!-- محتوای اصلی پیش‌نمایش به صورت داینامیک اینجا رندر می‌شود -->
-            <div id="preview-panel-container">
-                <div class="p-8 text-center text-sm text-slate-400">
-                    برای نمایش جزئیات، یک نامه را از لیست انتخاب کنید.
-                </div>
-            </div>
+<div class="p-4 border rounded-lg mb-2 flex justify-between">
+
+    <div>
+
+        <div class="font-semibold">
+            {{ r.letter.subject }}
         </div>
-    </section>
+
+        <div class="text-xs text-slate-500">
+            از {{ r.from_position }}
+        </div>
+
+    </div>
+
+    <a href="{% url 'letters:detail' r.letter.id %}"
+       class="text-blue-600 text-sm">
+
+        مشاهده نامه
+
+    </a>
+
 </div>
-{% else %}
-<div class="bg-white border border-slate-200 rounded-xl">
-    {% include "partials/_empty_state.html" with message="ارجاعی در کارتابل شما وجود ندارد." %}
-</div>
-{% endif %}
-{% endblock %}
 
-{% block extra_head %}
-<style>
-    .htmx-indicator { display: none; }
-    .htmx-request .htmx-indicator { display: flex; }
-    .htmx-request.htmx-indicator { display: flex; }
-</style>
-{% endblock %}
+{% empty %}
 
-{% block extra_js %}
-<script>
-function cartableInbox() {
-    return {
-        selectedIndex: -1,
-        total: 0,
+<p>نامه‌ای در کارتابل نیست</p>
 
-        init() {
-            this.updateTotal();
-            // لود اولین ارجاع در بارگذاری اول صفحه به صورت خودکار
-            this.$nextTick(() => {
-                if (this.total > 0) {
-                    this.select(0);
-                }
-            });
-        },
+{% endfor %}
 
-        updateTotal() {
-            const items = document.querySelectorAll("#referral-list-items button");
-            this.total = items.length;
-        },
-
-        select(index) {
-            if (index < 0 || index >= this.total) return;
-            this.selectedIndex = index;
-            const btn = document.getElementById(`ref-item-${index}`);
-            if (btn) {
-                // تریگر کردن رویداد HTMX روی باتن جهت لود داده بدون تغییر صفحه
-                htmx.trigger(btn, 'click');
-            }
-        },
-
-        next() {
-            if (this.selectedIndex < this.total - 1) {
-                this.select(this.selectedIndex + 1);
-                this.scrollToActive();
-            }
-        },
-
-        prev() {
-            if (this.selectedIndex > 0) {
-                this.select(this.selectedIndex - 1);
-                this.scrollToActive();
-            }
-        },
-
-        scrollToActive() {
-            const activeBtn = document.getElementById(`ref-item-${this.selectedIndex}`);
-            if (activeBtn) {
-                activeBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            }
-        }
-    };
-}
-
-document.addEventListener("alpine:init", function () {
-    window.addEventListener("keydown", function (event) {
-        const root = document.querySelector("[x-data='cartableInbox()']");
-        if (!root || !root.__x) return;
-
-        const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : "";
-        if (tag === "input" || tag === "textarea" || tag === "select") return;
-
-        const data = root.__x.$data;
-
-        if (event.key === "j" || event.key === "ArrowDown") {
-            event.preventDefault();
-            data.next();
-        }
-        if (event.key === "k" || event.key === "ArrowUp") {
-            event.preventDefault();
-            data.prev();
-        }
-    });
-
-    // پس از هر بار تعویض بخش‌های لیست با HTMX، تعداد کل را در Alpine بروز می‌کنیم
-    document.body.addEventListener("htmx:afterSwap", function(evt) {
-        const root = document.querySelector("[x-data='cartableInbox()']");
-        if (root && root.__x) {
-            root.__x.$data.updateTotal();
-        }
-    });
-});
-</script>
 {% endblock %}

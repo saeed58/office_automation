@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}انجام‌شده‌ها{% endblock %}
+
+{% block content %}
+<h2>ارجاع‌های انجام‌شده</h2>
+
+<ul>
+{% for r in referrals %}
+    <li>
+        <a href="{% url 'letters:detail' r.letter.id %}">
+            {{ r.letter.subject }}
+        </a>
+        از {{ r.from_position }}
+    </li>
+{% empty %}
+    <li>موردی وجود ندارد.</li>
+{% endfor %}
+</ul>
+{% endblock %}

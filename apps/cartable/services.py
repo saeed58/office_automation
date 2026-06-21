@@ -1,21 +1,19 @@
-from apps.organizations.models import PositionAssignment
+from apps.cartable import selectors
 
 
 class CartableService:
-    """
-    Utility service for cartable operations.
-    """
-
     @staticmethod
-    def get_user_positions(user):
-        """
-        Returns active positions of a user.
-        """
+    def get_dashboard_data(position):
+        inbox_qs = selectors.get_inbox_referrals(position)
+        pending_qs = selectors.get_pending_action_referrals(position)
+        sent_qs = selectors.get_sent_referrals(position)
+        done_qs = selectors.get_done_referrals(position)
 
-        assignments = (
-            PositionAssignment.objects
-            .filter(user=user, is_active=True)
-            .select_related("position", "position__department")
-        )
-
-        return [a.position for a in assignments]
+        return {
+            "inbox_count": inbox_qs.count(),
+            "pending_count": pending_qs.count(),
+            "sent_count": sent_qs.count(),
+            "done_count": done_qs.count(),
+            "inbox_preview": inbox_qs[:5],
+            "pending_preview": pending_qs[:5],
+        }

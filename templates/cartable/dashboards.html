@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}کارتابل{% endblock %}
+
+{% block content %}
+<h2>داشبورد کارتابل</h2>
+
+{% if error %}
+    <p>{{ error }}</p>
+{% else %}
+    <ul>
+        <li>دریافتی‌ها: {{ inbox_count }}</li>
+        <li>در انتظار اقدام: {{ pending_count }}</li>
+        <li>ارسالی‌ها: {{ sent_count }}</li>
+        <li>انجام‌شده‌ها: {{ done_count }}</li>
+        <li>برگشتی‌ها: {{ returned_count }}</li>
+    </ul>
+
+    <h3>آخرین ارجاع‌ها</h3>
+    <ul>
+    {% for referral in latest_items %}
+        <li>
+            {{ referral.letter.subject }} -
+            {{ referral.from_position }} → {{ referral.to_position }}
+        </li>
+    {% empty %}
+        <li>موردی وجود ندارد.</li>
+    {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

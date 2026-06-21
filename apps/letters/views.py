@@ -80,3 +80,29 @@ def letter_detail_view(request, letter_id):
             "letter": letter
         },
     )
+
+@login_required
+def refer_letter_view(request, letter_id):
+    letter = get_object_or_404(Letter, id=letter_id)
+
+    if request.method == "POST":
+        # اینجا بعداً سرویس ReferralService صدا زده می‌شود
+        # مثال:
+        # ReferralService.refer_letter(
+        #     letter=letter,
+        #     from_position=request.user.active_position,
+        #     to_position_id=request.POST.get("to_position"),
+        #     note=request.POST.get("note"),
+        # )
+
+        return redirect("letters:detail", letter_id=letter.id)
+
+    context = {
+        "letter": letter,
+    }
+
+    return render(
+        request,
+        "letters/refer.html",
+        context,
+    )

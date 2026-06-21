@@ -5,7 +5,6 @@ app_name = "letters"
 
 
 urlpatterns = [
-
     path(
         "search/",
         views.search_letters_view,
@@ -22,5 +21,11 @@ urlpatterns = [
         "<uuid:letter_id>/",
         views.letter_detail_view,
         name="detail",
+    ),
+
+    path(
+        "<uuid:letter_id>/refer/",
+        views.refer_letter_view,
+        name="refer",
     ),
 ]
