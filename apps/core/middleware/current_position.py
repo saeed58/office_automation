@@ -4,13 +4,17 @@ from apps.organizations.models import PositionAssignment
 
 class CurrentPositionMiddleware:
     """
-    تعیین سمت فعال کاربر برای درخواست جاری.
+    Resolve active position for each request.
 
-    منبع اصلی:
-    request.session["active_position_id"]
+    Priority:
+    1) session["active_position_id"]
+    2) first active assignment
 
-    اگر session خالی باشد، اولین سمت فعال کاربر انتخاب می‌شود.
+    Result stored at:
+        request.current_position
     """
+
+    SESSION_KEY = "active_position_id"
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -21,30 +25,57 @@ class CurrentPositionMiddleware:
 
         if request.user.is_authenticated:
 
-            position_id = request.session.get("active_position_id")
+            position = self._resolve_from_session(request)
 
-            if position_id:
-                try:
-                    request.current_position = Position.objects.get(id=position_id)
-                except Position.DoesNotExist:
-                    request.session.pop("active_position_id", None)
-                    request.current_position = None
+            if not position:
+                position = self._resolve_from_assignment(request)
 
-            if request.current_position is None:
-                assignment = (
-                    PositionAssignment.objects
-                    .filter(
-                        user=request.user,
-                        is_active=True,
-                        ended_at__isnull=True,
-                    )
-                    .select_related("position")
-                    .first()
-                )
+            request.current_position = position
 
-                if assignment:
-                    request.current_position = assignment.position
-                    request.session["active_position_id"] = str(assignment.position.id)
+        return self.get_response(request)
 
-        response = self.get_response(request)
-        return response
+    def _resolve_from_session(self, request):
+        position_id = request.session.get(self.SESSION_KEY)
+
+        if not position_id:
+            return None
+
+        try:
+            position = Position.objects.get(id=position_id)
+
+            valid = PositionAssignment.objects.filter(
+                user=request.user,
+                position=position,
+                is_active=True,
+                ended_at__isnull=True,
+            ).exists()
+
+            if valid:
+                return position
+
+        except Position.DoesNotExist:
+            pass
+
+        request.session.pop(self.SESSION_KEY, None)
+        return None
+
+    def _resolve_from_assignment(self, request):
+
+        assignment = (
+            PositionAssignment.objects
+            .filter(
+                user=request.user,
+                is_active=True,
+                ended_at__isnull=True,
+            )
+            .select_related("position")
+            .order_by("created_at")
+            .first()
+        )
+
+        if not assignment:
+            return None
+
+        request.session[self.SESSION_KEY] = str(assignment.position.id)
+
+        return assignment.position
