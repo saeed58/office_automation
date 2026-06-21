@@ -5,18 +5,35 @@ from apps.core.models import BaseModel
 
 
 class LetterActionType(models.TextChoices):
-    CREATED = "CREATED", "ایجاد نامه"
+
+    CREATED = "CREATED", "ایجاد شد"
+    
+    APPROVED = "APPROVED", "تأیید شد"
+    SIGNED = "SIGNED", "امضا شد"
+    NUMBERED = "NUMBERED", "شماره‌گذاری شد"
+    SENT = "SENT", "ارسال شد"
+    ARCHIVED = "ARCHIVED", "بایگانی شد"
+
+    REFERRED = "REFERRED", "ارجاع شد"
+    REFERRAL_SEEN = "REFERRAL_SEEN", "ارجاع مشاهده شد"
+    REFERRAL_DONE = "REFERRAL_DONE", "روی ارجاع اقدام شد"
+    REFERRAL_RETURNED = "REFERRAL_RETURNED", "ارجاع برگشت داده شد"
+    REFERRAL_CANCELLED = "REFERRAL_CANCELLED", "ارجاع لغو شد"
+
+    STATUS_CHANGED = "STATUS_CHANGED", "تغییر وضعیت"
+    NUMBER_ASSIGNED = "NUMBER_ASSIGNED", "شماره رسمی ثبت شد"
+    
     UPDATED = "UPDATED", "ویرایش نامه"
     SUBMITTED_FOR_REVIEW = "SUBMITTED_FOR_REVIEW", "ارسال برای بررسی"
-    APPROVED = "APPROVED", "تأیید نامه"
-    SIGNED = "SIGNED", "امضای نامه"
-    NUMBERED = "NUMBERED", "شماره‌گذاری نامه"
-    SENT = "SENT", "ارسال نامه"
-    ARCHIVED = "ARCHIVED", "بایگانی نامه"
-    STATUS_CHANGED = "STATUS_CHANGED", "تغییر وضعیت"
-    REFERRED = "REFERRED", "ارجاع نامه"
+    
+    
+    
+    
+    
+    
+    
     RETURNED = "RETURNED", "بازگشت نامه"
-    NUMBER_ASSIGNED = "NUMBER_ASSIGNED", "شماره‌گذاری شد"
+    
     DOCUMENT_UPLOADED = "DOCUMENT_UPLOADED", "سند بارگذاری شد"
     DOCUMENT_VERSION_UPLOADED = "DOCUMENT_VERSION_UPLOADED", "نسخه جدید سند بارگذاری شد"
     DOCUMENT_DEACTIVATED = "DOCUMENT_DEACTIVATED", "سند غیرفعال شد"

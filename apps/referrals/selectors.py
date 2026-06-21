@@ -1,104 +1,84 @@
 from apps.referrals.models import Referral, ReferralStatus
 
 
+def base_referral_queryset():
+    return Referral.objects.select_related(
+        "letter",
+        "from_position",
+        "from_position__department",
+        "to_position",
+        "to_position__department",
+        "created_by_user",
+        "parent_referral",
+    )
+
+
 def get_position_inbox(position):
     """
-    Referrals received by a position and still actionable.
+    Actionable referrals received by a position.
     """
 
-    return Referral.objects.filter(
+    return base_referral_queryset().filter(
         to_position=position,
         status__in=[
             ReferralStatus.PENDING,
             ReferralStatus.SEEN,
         ],
-    ).select_related(
-        "letter",
-        "from_position",
-        "from_position__department",
-        "to_position",
-        "to_position__department",
-        "created_by_user",
     )
 
 
 def get_position_pending(position):
-    """
-    Referrals received by a position and not seen yet.
-    """
-
-    return Referral.objects.filter(
+    return base_referral_queryset().filter(
         to_position=position,
         status=ReferralStatus.PENDING,
-    ).select_related(
-        "letter",
-        "from_position",
-        "from_position__department",
-        "created_by_user",
     )
 
 
 def get_position_seen(position):
-    """
-    Referrals received and seen, but not completed yet.
-    """
-
-    return Referral.objects.filter(
+    return base_referral_queryset().filter(
         to_position=position,
         status=ReferralStatus.SEEN,
-    ).select_related(
-        "letter",
-        "from_position",
-        "from_position__department",
-        "created_by_user",
     )
 
 
 def get_position_sent(position):
-    """
-    Referrals sent by a position.
-    """
-
-    return Referral.objects.filter(
+    return base_referral_queryset().filter(
         from_position=position,
-    ).select_related(
-        "letter",
-        "from_position",
-        "from_position__department",
-        "to_position",
-        "to_position__department",
-        "created_by_user",
     )
 
 
 def get_position_done(position):
-    """
-    Referrals completed by a position.
-    """
-
-    return Referral.objects.filter(
+    return base_referral_queryset().filter(
         to_position=position,
         status=ReferralStatus.DONE,
-    ).select_related(
-        "letter",
-        "from_position",
-        "from_position__department",
-        "created_by_user",
     )
 
 
 def get_position_returned_to_me(position):
-    """
-    Referrals that were sent by this position and returned by recipients.
-    """
-
-    return Referral.objects.filter(
+    return base_referral_queryset().filter(
         from_position=position,
         status=ReferralStatus.RETURNED,
-    ).select_related(
-        "letter",
-        "from_position",
-        "to_position",
-        "to_position__department",
-        "created_by_user",
     )
+
+
+def get_letter_referral_chain(letter):
+    """
+    Full referral history of one letter.
+    """
+
+    return base_referral_queryset().filter(
+        letter=letter,
+    ).order_by("created_at")
+
+
+def get_referral_children(referral):
+    return base_referral_queryset().filter(
+        parent_referral=referral,
+    ).order_by("created_at")
+
+
+def count_position_unseen_referrals(position):
+    return Referral.objects.filter(
+        to_position=position,
+        status=ReferralStatus.PENDING,
+    ).count()

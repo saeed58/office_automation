@@ -16,6 +16,7 @@ class ReferralAdmin(admin.ModelAdmin):
         "seen_at",
         "acted_at",
     ]
+
     list_filter = [
         "status",
         "from_position__department",
@@ -24,6 +25,7 @@ class ReferralAdmin(admin.ModelAdmin):
         "seen_at",
         "acted_at",
     ]
+
     search_fields = [
         "letter__subject",
         "letter__letter_number",
@@ -33,6 +35,7 @@ class ReferralAdmin(admin.ModelAdmin):
         "note",
         "response_note",
     ]
+
     autocomplete_fields = [
         "letter",
         "from_position",
@@ -40,8 +43,10 @@ class ReferralAdmin(admin.ModelAdmin):
         "created_by_user",
         "parent_referral",
     ]
+
     readonly_fields = [
         "id",
+        "status",
         "created_at",
         "updated_at",
         "seen_at",
@@ -94,6 +99,7 @@ class ReferralAdmin(admin.ModelAdmin):
             ReferralStatus.RETURNED: "#dc2626",
             ReferralStatus.CANCELLED: "#6b7280",
         }
+
         color = colors.get(obj.status, "#6b7280")
 
         return format_html(
@@ -102,4 +108,3 @@ class ReferralAdmin(admin.ModelAdmin):
             color,
             obj.get_status_display(),
         )
-

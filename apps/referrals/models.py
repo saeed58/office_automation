@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.core.models import BaseModel
@@ -18,7 +19,7 @@ class Referral(BaseModel):
     Represents routing/referral of a letter from one organizational position
     to another organizational position.
 
-    Important architectural rule:
+    Architectural rule:
     Referral ownership is position-based, not user-based.
     """
 
@@ -35,6 +36,7 @@ class Referral(BaseModel):
         related_name="outgoing_referrals",
         verbose_name="از سمت",
     )
+
     to_position = models.ForeignKey(
         "organizations.Position",
         on_delete=models.PROTECT,
@@ -70,6 +72,7 @@ class Referral(BaseModel):
         blank=True,
         verbose_name="توضیحات ارجاع",
     )
+
     response_note = models.TextField(
         blank=True,
         verbose_name="توضیحات پاسخ/اقدام",
@@ -80,6 +83,7 @@ class Referral(BaseModel):
         blank=True,
         verbose_name="زمان مشاهده",
     )
+
     acted_at = models.DateTimeField(
         null=True,
         blank=True,
@@ -90,6 +94,7 @@ class Referral(BaseModel):
         verbose_name = "ارجاع"
         verbose_name_plural = "ارجاع‌ها"
         ordering = ["-created_at"]
+
         indexes = [
             models.Index(fields=["letter", "created_at"]),
             models.Index(fields=["from_position", "created_at"]),
@@ -97,10 +102,18 @@ class Referral(BaseModel):
             models.Index(fields=["to_position", "status"]),
             models.Index(fields=["from_position", "status"]),
             models.Index(fields=["status", "created_at"]),
+            models.Index(fields=["parent_referral"]),
+        ]
+
+        constraints = [
+            models.CheckConstraint(
+                check=~Q(from_position=models.F("to_position")),
+                name="referral_from_and_to_positions_must_differ",
+            ),
         ]
 
     def __str__(self):
-        return f"{self.letter} | {self.from_position} → {self.to_position}"
+        return f"{self.letter} | {self.from_position} -> {self.to_position}"
 
     @property
     def is_pending(self):
@@ -111,14 +124,28 @@ class Referral(BaseModel):
         return self.status == ReferralStatus.SEEN
 
     @property
+    def is_done(self):
+        return self.status == ReferralStatus.DONE
+
+    @property
+    def is_returned(self):
+        return self.status == ReferralStatus.RETURNED
+
+    @property
+    def is_cancelled(self):
+        return self.status == ReferralStatus.CANCELLED
+
+    @property
     def is_actionable(self):
-        return self.status in [
+        return self.status in {
             ReferralStatus.PENDING,
             ReferralStatus.SEEN,
-        ]
+        }
 
-    def mark_seen(self):
-        if self.status == ReferralStatus.PENDING:
-            self.status = ReferralStatus.SEEN
-            self.seen_at = timezone.now()
-            self.save(update_fields=["status", "seen_at", "updated_at"])
+    @property
+    def is_closed(self):
+        return self.status in {
+            ReferralStatus.DONE,
+            ReferralStatus.RETURNED,
+            ReferralStatus.CANCELLED,
+        }
