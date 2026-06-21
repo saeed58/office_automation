@@ -1,26 +1,47 @@
+<!-- templates/partials/_pagination_htmx.html -->
 {% if page_obj.has_other_pages %}
-    <div class="flex items-center justify-between mt-6">
-
-        <div class="text-sm text-slate-500">
-            صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
-        </div>
-
-        <div class="flex items-center gap-2">
-
-            {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}"
-                   class="px-3 py-2 rounded-lg border bg-white hover:bg-slate-50 text-sm">
-                    قبلی
-                </a>
-            {% endif %}
-
-            {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}"
-                   class="px-3 py-2 rounded-lg border bg-white hover:bg-slate-50 text-sm">
-                    بعدی
-                </a>
-            {% endif %}
-
-        </div>
+<nav class="flex items-center justify-between border-t border-slate-200 px-4 py-3 sm:px-6" aria-label="Pagination">
+    <div class="hidden sm:block">
+        <p class="text-sm text-slate-700">
+            نمایش
+            <span class="font-medium">{{ page_obj.start_index }}</span>
+            تا
+            <span class="font-medium">{{ page_obj.end_index }}</span>
+            از
+            <span class="font-medium">{{ page_obj.paginator.count }}</span>
+            نتیجه
+        </p>
     </div>
+    <div class="flex flex-1 justify-between sm:justify-end gap-2">
+        {% if page_obj.has_previous %}
+        <button
+            hx-get="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+            hx-target="#inbox-list-container"
+            hx-swap="outerHTML"
+            class="relative inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+        >
+            قبلی
+        </button>
+        {% else %}
+        <span class="relative inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-400 cursor-not-allowed">
+            قبلی
+        </span>
+        {% endif %}
+
+        {% if page_obj.has_next %}
+        <button
+            hx-get="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+            hx-target="#inbox-list-container"
+            hx-swap="outerHTML"
+            class="relative inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+        >
+            بعدی
+        </button>
+        {% else %}
+        <span class="relative inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-400 cursor-not-allowed">
+            بعدی
+        </span>
+        {% endif %}
+    </div>
+</nav>
 {% endif %}

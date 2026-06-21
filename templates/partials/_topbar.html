@@ -1,38 +1,55 @@
-<header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
-
-    <div>
-        <div class="text-sm text-slate-500">سمت فعال</div>
-        <div class="font-semibold text-slate-800">
-            {% if current_position %}
-                {{ current_position }}
-            {% else %}
-                <span class="text-red-600">سمت فعال تنظیم نشده</span>
-            {% endif %}
-        </div>
-    </div>
-
+<!-- templates/partials/_topbar.html -->
+<header class="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-8 z-10 flex-shrink-0">
+    <!-- بخش راست تاپ‌بار -->
     <div class="flex items-center gap-4">
-
-        <a href="#"
-           class="text-sm px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50">
-            تغییر سمت
-        </a>
-
-        <div class="text-left">
-            <div class="text-sm font-medium">
-                {{ request.user.get_full_name|default:request.user.username }}
-            </div>
-            <div class="text-xs text-slate-500">
-                {{ request.user.email }}
-            </div>
-        </div>
-
-        <form method="post" action="#">
-            {% csrf_token %}
-            <button class="text-sm px-3 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-700">
-                خروج
-            </button>
-        </form>
+        <span class="text-base font-bold text-slate-800">سامانه مدیریت مکاتبات اداری</span>
     </div>
 
+    <!-- بخش چپ تاپ‌بار: کاربر و دکمه خروج -->
+    <div class="flex items-center gap-6" x-data="{ open: false }">
+        <div class="relative">
+            <button @click="open = !open" @click.outside="open = false" class="flex items-center gap-3 text-right hover:opacity-85 transition focus:outline-none">
+                <div class="h-9 w-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold border border-slate-200">
+                    {{ request.user.username|slice:":1"|upper }}
+                </div>
+                <div class="hidden md:block">
+                    <p class="text-xs text-slate-400">کاربر سیستم</p>
+                    <p class="text-sm font-semibold text-slate-700 flex items-center gap-1">
+                        <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+                        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </p>
+                </div>
+            </button>
+
+            <!-- منوی دراپ‌داون خروج -->
+            <div x-show="open" 
+                 x-transition:enter="transition ease-out duration-100"
+                 x-transition:enter-start="transform opacity-0 scale-95"
+                 x-transition:enter-end="transform opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-75"
+                 x-transition:leave-start="transform opacity-100 scale-100"
+                 x-transition:leave-end="transform opacity-0 scale-95"
+                 class="absolute left-0 mt-2 w-48 rounded-xl border border-slate-100 bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 z-30" 
+                 style="display: none;">
+                
+                <div class="px-4 py-2 border-b border-slate-50">
+                    <p class="text-xs text-slate-400">نام کاربری</p>
+                    <p class="text-sm font-semibold text-slate-700 truncate">{{ request.user.username }}</p>
+                </div>
+
+                <!-- فرم خروج امن به سبک جنگو ۶ -->
+                <form method="post" action="{% url 'logout' %}" class="mt-1">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-right transition">
+                        <svg class="w-4 h-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        <span>خروج از حساب</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 </header>

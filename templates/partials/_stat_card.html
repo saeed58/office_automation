@@ -1,0 +1,38 @@
+<div class="bg-white border border-slate-200 rounded-xl p-5">
+
+<div class="flex items-center justify-between">
+
+<div>
+
+<div class="text-sm text-slate-500">
+{{ label }}
+</div>
+
+<div class="mt-1 text-2xl font-bold text-slate-800">
+{{ value }}
+</div>
+
+</div>
+
+{% if icon %}
+
+<div class="w-10 h-10 flex items-center justify-center bg-slate-100 rounded-lg text-slate-600">
+{{ icon|safe }}
+</div>
+
+{% endif %}
+
+</div>
+
+{% if href %}
+
+<a
+href="{{ href }}"
+class="inline-block mt-4 text-sm text-blue-600 hover:text-blue-700 font-medium"
+>
+مشاهده
+</a>
+
+{% endif %}
+
+</div>

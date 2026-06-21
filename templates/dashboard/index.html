@@ -1,29 +1,163 @@
+<!-- templates/dashboard/index.html -->
 {% extends "base.html" %}
 
-{% block title %}داشبورد{% endblock %}
+{% block title %}داشبورد مدیریت{% endblock %}
+
+{% block page_header %}
+<div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800">داشبورد مکاتبات</h1>
+        <p class="text-sm text-slate-500 mt-1">خلاصه وضعیت کارها، ارجاعات و پیش‌نویس‌ها در سمت فعال شما</p>
+    </div>
+    <div class="text-sm bg-teal-50 border border-teal-100 text-teal-800 px-4 py-2 rounded-xl">
+        امروز: {% now "Y/m/d" %}
+    </div>
+</div>
+{% endblock %}
 
 {% block content %}
-
-<div class="space-y-6">
-
-    <div>
-        <h1 class="text-2xl font-bold">داشبورد</h1>
-        <p class="text-sm text-slate-500 mt-1">
-            نمای کلی وضعیت سیستم
-        </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-        <div class="bg-white border rounded-xl p-5">
-            <div class="text-sm text-slate-500">سمت فعال</div>
-            <div class="text-lg font-bold mt-2">
-                {{ current_position|default:"نامشخص" }}
+<!-- بخش کارت‌های آمار چهارگانه بالا -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- کارت ۱ -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition duration-200">
+        <div class="flex items-center justify-between">
+            <div>
+                <span class="text-sm font-medium text-slate-500">کل مکاتبات</span>
+                <h3 class="text-3xl font-black text-slate-800 mt-2">۱۲۴</h3>
+            </div>
+            <div class="p-3 bg-blue-50 rounded-xl text-blue-600">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0V9a2 2 0 00-2-2H6a2 2 0 00-2 2v4h16z" />
+                </svg>
             </div>
         </div>
-
     </div>
 
+    <!-- کارت ۲ -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition duration-200">
+        <div class="flex items-center justify-between">
+            <div>
+                <span class="text-sm font-medium text-slate-500">در انتظار اقدام</span>
+                <h3 class="text-3xl font-black text-amber-600 mt-2">۱۸</h3>
+            </div>
+            <div class="p-3 bg-amber-50 rounded-xl text-amber-600">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- کارت ۳ -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition duration-200">
+        <div class="flex items-center justify-between">
+            <div>
+                <span class="text-sm font-medium text-slate-500">نامه‌های ارسالی</span>
+                <h3 class="text-3xl font-black text-emerald-600 mt-2">۴۵</h3>
+            </div>
+            <div class="p-3 bg-emerald-50 rounded-xl text-emerald-600">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- کارت ۴ -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition duration-200">
+        <div class="flex items-center justify-between">
+            <div>
+                <span class="text-sm font-medium text-slate-500">پیش‌نویس‌ها</span>
+                <h3 class="text-3xl font-black text-indigo-600 mt-2">۳</h3>
+            </div>
+            <div class="p-3 bg-indigo-50 rounded-xl text-indigo-600">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+            </div>
+        </div>
+    </div>
 </div>
 
+<!-- بخش اطلاعات تکمیلی و دسترسی سریع پایین -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- پنل ارجاعات اخیر (۲ ستون در دسکتاپ) -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 lg:col-span-2 shadow-sm">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-lg font-bold text-slate-800">آخرین ارجاعات دریافتی</h2>
+            <a href="/cartable/inbox/" class="text-sm font-medium text-blue-600 hover:text-blue-800 transition">مشاهده کارتابل</a>
+        </div>
+        <div class="space-y-4">
+            <!-- ردیف نمونه ۱ -->
+            <div class="flex items-center justify-between p-4 border border-slate-100 rounded-xl hover:bg-slate-50 transition duration-150">
+                <div class="flex items-center gap-4">
+                    <div class="h-10 w-10 bg-slate-50 rounded-lg flex items-center justify-center text-slate-600">
+                        <svg class="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-semibold text-slate-800">درخواست تمدید لایسنس سرورها</h4>
+                        <p class="text-xs text-slate-400 mt-1">فرستنده: علیرضا شکیبا • ۲ ساعت پیش</p>
+                    </div>
+                </div>
+                <div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">در انتظار اقدام</span>
+                </div>
+            </div>
+
+            <!-- ردیف نمونه ۲ -->
+            <div class="flex items-center justify-between p-4 border border-slate-100 rounded-xl hover:bg-slate-50 transition duration-150">
+                <div class="flex items-center gap-4">
+                    <div class="h-10 w-10 bg-slate-50 rounded-lg flex items-center justify-center text-slate-600">
+                        <svg class="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-semibold text-slate-800">گزارش حسابرسی سه‌ماهه اول</h4>
+                        <p class="text-xs text-slate-400 mt-1">فرستنده: سارا حسینی • دیروز</p>
+                    </div>
+                </div>
+                <div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">اقدام شده</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- دسترسی سریع (۱ ستون در دسکتاپ) -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-800 mb-6">دسترسی سریع</h2>
+        <div class="space-y-3">
+            <a href="/cartable/inbox/" class="flex items-center justify-between p-3.5 border border-slate-100 rounded-xl hover:bg-teal-50/30 hover:border-teal-200 transition group">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-teal-50 rounded-lg text-teal-600">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0V9a2 2 0 00-2-2H6a2 2 0 00-2 2v4h16z" />
+                        </svg>
+                    </div>
+                    <span class="text-sm font-semibold text-slate-700">ورود به کارتابل نامه</span>
+                </div>
+                <svg class="w-5 h-5 text-slate-400 group-hover:text-teal-600 group-hover:-translate-x-1 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </a>
+
+            <a href="#" class="flex items-center justify-between p-3.5 border border-slate-100 rounded-xl hover:bg-blue-50/30 hover:border-blue-200 transition group">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-blue-50 rounded-lg text-blue-600">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                    </div>
+                    <span class="text-sm font-semibold text-slate-700">ایجاد نامه جدید</span>
+                </div>
+                <svg class="w-5 h-5 text-slate-400 group-hover:text-blue-600 group-hover:-translate-x-1 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </a>
+        </div>
+    </div>
+</div>
 {% endblock %}

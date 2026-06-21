@@ -1,3 +1,22 @@
+# Position‑Based Django Monolith
+User
+  │
+  └── PositionAssignment
+           │
+           ▼
+        Position
+           │
+           ▼
+        Letter
+           │
+           ├── Referral
+           ├── LetterDocument
+           │        └── LetterDocumentVersion
+           │
+           └── LetterActionLog
+
+
+
 # Phase 1
 
 ساختار

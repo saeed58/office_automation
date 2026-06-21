@@ -1,0 +1,89 @@
+<!-- templates/cartable/_preview_panel.html -->
+<div class="p-6 space-y-6">
+    <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+            <h3 class="text-xl font-bold text-slate-900 break-words">
+                {{ referral.letter.subject }}
+            </h3>
+            <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+                <span>فرستنده: <span class="font-medium text-slate-700">{% if referral.from_position %}{{ referral.from_position.title }}{% else %}—{% endif %}</span></span>
+                <span class="text-slate-300">•</span>
+                <span>تاریخ ارجاع: <span class="font-medium text-slate-700">{{ referral.created_at|date:"Y/m/d H:i" }}</span></span>
+            </div>
+        </div>
+        <div class="shrink-0">
+            {% include "partials/_status_badge.html" with status=referral.status %}
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div class="text-xs text-slate-500">شناسه نامه</div>
+            <div class="mt-1 text-sm font-medium text-slate-800 break-all">{{ referral.letter.id }}</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div class="text-xs text-slate-500">وضعیت ارجاع</div>
+            <div class="mt-2">
+                {% include "partials/_status_badge.html" with status=referral.status %}
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 p-5">
+        <div class="text-sm font-semibold text-slate-800">متن نامه</div>
+        <div class="mt-3 text-sm leading-7 text-slate-600">
+            {% if referral.letter.body %}
+                {{ referral.letter.body|linebreaksbr }}
+            {% else %}
+                <span class="text-slate-400">برای این نامه متنی ثبت نشده است.</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+        <a href="#" class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition">
+            مشاهده کامل
+        </a>
+        <a href="#" class="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
+            ارجاع مجدد
+        </a>
+        <a href="#" class="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
+            ثبت اقدام
+        </a>
+    </div>
+</div>
+
+<!-- به روزرسانی اتوماتیک کلاینت در صورتی که نامه PENDING بوده و اکنون SEEN شده باشد -->
+{% if mark_seen_triggered %}
+<script>
+    (function() {
+        // بروزرسانی دات و فونت در لیست سمت راست
+        const dot = document.getElementById("badge-dot-{{ referral.id }}");
+        if (dot) {
+            dot.classList.remove("bg-blue-500");
+            dot.classList.add("bg-transparent");
+        }
+        const subject = document.getElementById("subject-text-{{ referral.id }}");
+        if (subject) {
+            subject.classList.remove("font-bold", "text-slate-900");
+            subject.classList.add("font-medium", "text-slate-800");
+        }
+        // بروزرسانی بج وضعیت در لیست
+        const statusBadge = document.getElementById("badge-status-{{ referral.id }}");
+        if (statusBadge) {
+            statusBadge.innerHTML = `<span class="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">مشاهده شده</span>`;
+        }
+        // بروزرسانی تعداد ارجاع‌های در انتظار اقدام در کارت‌های بالای صفحه
+        const pendingCard = document.getElementById("stat-card-val-در-انتظار-اقدام");
+        if (pendingCard) {
+            let val = parseInt(pendingCard.innerText) || 0;
+            if (val > 0) pendingCard.innerText = val - 1;
+        }
+        const seenCard = document.getElementById("stat-card-val-مشاهده-شده");
+        if (seenCard) {
+            let val = parseInt(seenCard.innerText) || 0;
+            seenCard.innerText = val + 1;
+        }
+    })();
+</script>
+{% endif %}
