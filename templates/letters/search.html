@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>جستجوی نامه‌ها</h1>
+
+<table>
+
+<tr>
+<th>شماره</th>
+<th>موضوع</th>
+<th>وضعیت</th>
+<th>تاریخ</th>
+</tr>
+
+{% for letter in letters %}
+
+<tr>
+
+<td>{{ letter.letter_number }}</td>
+
+<td>
+<a href="{% url 'letters:detail' letter.id %}">
+{{ letter.subject }}
+</a>
+</td>
+
+<td>{{ letter.get_status_display }}</td>
+
+<td>{{ letter.created_at }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}
